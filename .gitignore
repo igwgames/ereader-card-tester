@@ -1,0 +1,45 @@
+# Custom
+
+build/*
+gfx/*.c
+gfx/*.gfx
+gfx/*.pal
+card-tester.bmp
+card-tester-us.bmp
+card-tester-jp.bmp
+*.sav
+!build/README.md
+
+# C/C++ Standard
+
+# Prerequisites
+*.d
+
+# Compiled Object files
+*.slo
+*.lo
+*.o
+*.obj
+
+# Precompiled Headers
+*.gch
+*.pch
+
+# Compiled Dynamic libraries
+*.so
+*.dylib
+*.dll
+
+# Compiled Static libraries
+*.lai
+*.la
+*.a
+*.lib
+
+# Executables
+*.exe
+*.out
+*.app
+
+web-version/deploy.sh
+web-version/resources/game.zip
