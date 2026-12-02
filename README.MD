@@ -12,21 +12,28 @@ the current card matches previous cards.
 This works with both US and Japanese e-Readers, and either one can test cards for either other one. (So a
 US e-Reader can be used to verify checksums on Japanese e-Reader cards!)
 
-## Building
-As long as you have properly setup the build environment in the way this repo expects and have sourced the DevKitPro resources you should be able to just run `make` to build the `SAV`(Flash Saved Game) and `BMP`(Dot Code Strip).
+## I just wanna try it!
 
-## Usage
-Depending on which built file you want to use there are different ways to run the tool.
+Check the [releases tab](https://github.com/igwgames/ereader-card-tester/releases) for a binary release.
+
+This includes bmp files for jp and us, as well as a PDF image of a card you can print and use. (at 600dpi).
+
+## Building
+
+This is built expecting to be set up in a project folder in
+[ereader-dev-base](https://github.com/AkBKukU/e-reader-dev). If you're able to set up that repo and build
+the sample project, this project should work too.
+
+To build both Japanese and english dotcodes, simply run `make`. This will generate `card-tester-jp.bmp` and
+`card-tester-us.bmp` in the same folder as this readme. .sav files will also be generated, though likely aren't
+as useful.
 
 ### On a real e-Reader
 
-There is a 600 dpi PDF in the `release` folder - print it on photo paper, centered if using larger than 4x6,
-then carefully cut on the marked cut lines. You can now use this with both JP and EN e-Readers.
+There is a 600 dpi PDF of the card image in the `release` folder - print it on photo paper,
+centered if using larger than 4x6 paper, then carefully cut on the marked cut lines.
 
-### BMP
-The `card-tester.bmp` is the Dot Code strip that would be printed on a physical card. The emulator *mGBA* can read these files directly to simulate swiping cards. This program isn't very big and only requires one strip, larger programs can be spread across multiple cards though.
+You may also cut right up until the blue section of the card itself. If you feel so inclined, cut the corners
+like a playing card, too.
 
-
-### Built-in
-
-Run `make gba` to test using mgba with the generated US card raws. (You'll have to put mgba in a folder in tools)
+You can now use this with both JP and EN e-Readers.
