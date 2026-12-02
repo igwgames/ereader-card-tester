@@ -99,6 +99,7 @@ gfx/gfx.c:
 	touch gfx/gfx.c
 
 card-tester.zip: card-tester-jp.bmp card-tester-us.bmp card-art/raw-dotcodes.pdf card-art/card-tester.pdf
+	rm -rf card-tester.zip && zip -j card-tester.zip card-tester-jp.bmp card-tester-us.bmp card-art/card-tester.pdf
 
 clean :
 	rm -f build-us/*.o

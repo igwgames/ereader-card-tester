@@ -9,6 +9,7 @@ gfx/*.pal
 card-tester.bmp
 card-tester-us.bmp
 card-tester-jp.bmp
+card-tester.zip
 *.sav
 !build/README.md
 
