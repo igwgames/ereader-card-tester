@@ -1,6 +1,8 @@
 # Custom
 
 build/*
+build-us/*
+build-jp/*
 gfx/*.c
 gfx/*.gfx
 gfx/*.pal

@@ -3,6 +3,18 @@
 #include "def.h"
 #include "erapi.h"
 
+#if IS_JAPAN == 1
+// NOTE: in theory DrawAsciiText would be more efficient and should live
+// _somewhere_ but I can't find it... #define DrawText(a, b, c, d)
+// ERAPI_FUNC_X4(0x2f7, a, (b << 8) | c, (u32)d)
+#include "region-defines-jp.h"
+#define DrawText(a, b, c, d) \
+  ERAPI_FUNC_X4(0x299, a, (b << 8) | c, (u32)convertToShiftJIS(d))
+#else
+#include "region-defines-us.h"
+#define DrawText(a, b, c, d) ERAPI_FUNC_X4(0x299, a, (b << 8) | c, (u32)d)
+#endif
+
 extern int __end[];
 
 #define BALL_SPRITE_TILE 4118
@@ -40,9 +52,7 @@ extern int __end[];
 
 const u16 palette[] = {0x7FFF, 0x0000, 0x6573};
 
-u8 cardDataRaw[MAX_DATA_LEN + 4] __attribute__((aligned(4)));
-u8* cardData = &(cardDataRaw[4]);
-// u8 cardData[MAX_DATA_LEN] __attribute__((aligned(4)));
+u8 cardData[MAX_DATA_LEN] __attribute__((aligned(4)));
 
 u32 currentChecksum;
 u32 lastChecksum;
@@ -64,6 +74,35 @@ u32 getChecksum(u32 startAt) {
   return ~crc;
 }
 
+// WARNING: This is very clumsy and cuts corners to save space. (eg symbols)
+// DO NOT COPY THIS WITHOUT THINKING CRITICALLY.
+u16 tempShiftJIS[64];
+u8* convertToShiftJIS(u8* str) {
+  u32 i;
+  u8 c;
+  for (i = 0; i < 64 && str[i] != 0; i++) {
+    c = str[i];
+    if (c == ' ') {
+      // Full-width space (0x8140)
+      tempShiftJIS[i] = 0x4081;
+    } else if (c <= '9') {
+      // Full-width '0'-'9' (0x824F - 0x8258)
+      tempShiftJIS[i] = 0x4f82 + ((c - '0') << 8);
+    } else if (c <= 'Z') {
+      // Full-width 'A'-'Z' (0x8260 - 0x8279)
+      tempShiftJIS[i] = 0x6082 + ((c - 'A') << 8);
+    } else if (c <= 'z') {
+      // Full-width 'a'-'z' (0x8281 - 0x829A)
+      tempShiftJIS[i] = 0x8182 + ((c - 'a') << 8);
+    } else {
+      tempShiftJIS[i] = c;
+    }
+  }
+  // null terminate
+  tempShiftJIS[i] = 0;
+  return (u8*)&(tempShiftJIS[0]);
+}
+
 void waitForStart(void) {
   // Wait for A/Start
   ERAPI_RenderFrame(1);  // Discard any existing input
@@ -79,11 +118,11 @@ u32 appendNumberTo(char* data, u32 pos, u32 number, u32 includeAllDigits) {
   u32 thisChar;
   for (u32 i = 0; i < 8; i++) {
     thisChar = ((number >> (i << 2)) & 0xf);
-    temp[7 - i] = thisChar + (thisChar > 9 ? ('A' - 10) : '0');
+    temp[7 - i] = thisChar + (thisChar > 9 ? (CHAR_A - 10) : CHAR_0);
   }
 
   for (u32 i = 0; i < 8; ++i) {
-    if (includeAllDigits || (temp[i] != '0' || i == 7)) {
+    if (includeAllDigits || (temp[i] != CHAR_0 || i == 7)) {
       data[pos] = (temp[i] & 0xff);
       ++pos;
     }
@@ -110,7 +149,6 @@ void memclear(void* dest, u32 n) {
   }
 }
 
-// FIXME: jp text needs jp swap for en chars somehow. shift-jis
 void showCardInfo(ERAPI_HANDLE_REGION region, u32 regionError) {
   u8 infoLine1[29];
   u8 infoLine2[29];
@@ -120,21 +158,22 @@ void showCardInfo(ERAPI_HANDLE_REGION region, u32 regionError) {
   currentChecksum = getChecksum(isNes ? 0 : CARD_HEADER_LEN);
   ERAPI_ClearRegion(region);
   tempPos = appendStringTo(infoLine1, tempPos,
-                           regionError ? "Region Error" : "Scan success");
-  tempPos = appendStringTo(infoLine1, tempPos, isNes ? " (nes)" : " (bin)");
+                           regionError ? TEXT_REGION_ERROR : TEXT_SCAN_SUCCESS);
+  tempPos = appendStringTo(infoLine1, tempPos,
+                           isNes ? TEXT_FORMAT_NES : TEXT_FORMAT_BIN);
   tempPos = 0;
-  tempPos = appendStringTo(infoLine2, tempPos, "Checksum 0x");
+  tempPos = appendStringTo(infoLine2, tempPos, TEXT_CHECKSUM);
   tempPos = appendNumberTo(infoLine2, tempPos, currentChecksum, 1);
   if (!hasDoneFirstchecksum) {
     hasDoneFirstchecksum = 1;
   } else {
     tempPos = appendStringTo(
         infoLine2, tempPos,
-        (currentChecksum == lastChecksum) ? " (= prev)" : " (!= prev)");
+        (currentChecksum == lastChecksum) ? TEXT_EQPREV : TEXT_NEPREV);
   }
 
-  ERAPI_DrawText(region, 4, 4, infoLine1);
-  ERAPI_DrawText(region, 4, 20, infoLine2);
+  DrawText(region, 4, 4, infoLine1);
+  DrawText(region, 4, 20, infoLine2);
 }
 
 int main(void) {
@@ -145,11 +184,6 @@ int main(void) {
   u8* cardDataPointer = &(cardData[0]);
   u32 cardScanResult;
   u32 musicState = 1;
-
-  cardDataRaw[0] = 'H';
-  cardDataRaw[1] = 'A';
-  cardDataRaw[2] = 'C';
-  cardDataRaw[3] = 'K';
 
   // init
   ERAPI_InitMemory((ERAPI_RAM_END - (u32)__end) >> 10);
@@ -164,9 +198,9 @@ int main(void) {
   topRegion = ERAPI_CreateRegion(0, 0, 4, 2, 20, 5);
   cardDataRegion = ERAPI_CreateRegion(0, 0, 2, 7, 26, 4);
   bottomRegion = ERAPI_CreateRegion(0, 0, 0, 17, 17, 3);
-  ERAPI_DrawText(topRegion, 40, 8, "Card Scan Tester");
+  DrawText(topRegion, 40, 8, TEXT_TITLE);
 
-  ERAPI_DrawText(topRegion, 48, 32, "2026 IGW Games");
+  DrawText(topRegion, 48, 32, TEXT_COMPANY);
 
   ERAPI_PlaySoundSystem(MUSIC_TRACK);
 
@@ -181,15 +215,15 @@ int main(void) {
   ERAPI_SetTextColor(cardDataRegion, 1, 2);
   ERAPI_SetRegionColor(cardDataRegion, 2);
   ERAPI_ClearRegion(cardDataRegion);
-  ERAPI_DrawText(topRegion, 52, 10, "Scan a Card");
-  ERAPI_DrawText(topRegion, 4, 22, "Information will appear below!");
+  DrawText(topRegion, 52, 10, TEXT_SCAN_A_CARD);
+  DrawText(topRegion, 4, 22, TEXT_INFO_BELOW);
 
   ERAPI_SetRegionColor(bottomRegion, 2);
   ERAPI_ClearRegion(bottomRegion);
 
   ERAPI_SetTextColor(bottomRegion, 1, 2);
-  ERAPI_DrawText(bottomRegion, 6, 4, "A    - Scan Card");
-  ERAPI_DrawText(bottomRegion, 6, 12, "L/R - stop/start music");
+  DrawText(bottomRegion, 6, 4, TEXT_A_BUTTON);
+  DrawText(bottomRegion, 6, 12, TEXT_LR_BUTTON);
 
   ERAPI_FadeIn(30);
 
@@ -206,7 +240,7 @@ int main(void) {
     } else if (key & ERAPI_KEY_A) {
       ERAPI_SoundPause(MUSIC_TRACK);
       ERAPI_ClearRegion(cardDataRegion);
-      ERAPI_DrawText(cardDataRegion, 24, 8, "- Scan a card! -");
+      DrawText(cardDataRegion, 24, 8, TEXT_SCAN_A_CARD_DASHED);
       ERAPI_PlaySoundSystem(SFX_SCAN_OPEN);
       ERAPI_RenderFrame(15);
 
@@ -218,12 +252,12 @@ int main(void) {
       } else if (cardScanResult == SCAN_READ_ERROR) {
         ERAPI_PlaySoundSystem(SFX_ERR_FAST);
         ERAPI_ClearRegion(cardDataRegion);
-        ERAPI_DrawText(cardDataRegion, 24, 8, " READ ERROR ");
+        DrawText(cardDataRegion, 24, 8, TEXT_READ_ERROR);
 
       } else if (cardScanResult == SCAN_TIMEOUT) {
         ERAPI_PlaySoundSystem(SFX_TIMEOUT);
         ERAPI_ClearRegion(cardDataRegion);
-        ERAPI_DrawText(cardDataRegion, 24, 8, " TIMED OUT ");
+        DrawText(cardDataRegion, 24, 8, TEXT_TIMED_OUT);
 
       } else if (cardScanResult == SCAN_SUCCESS) {
         showCardInfo(cardDataRegion, 0);
@@ -241,15 +275,6 @@ int main(void) {
       }
     }
 
-    if (key & ERAPI_KEY_START) {
-      ERAPI_PlaySoundSystem(206);
-      ERAPI_LayerHide(3);
-      waitForStart();
-      ERAPI_PlaySoundSystem(206);
-      ERAPI_LayerShow(3);
-    }
-
     ERAPI_RenderFrame(1);
   }
-  return ERAPI_EXIT_RESTART;
 }
