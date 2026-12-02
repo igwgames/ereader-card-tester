@@ -9,6 +9,9 @@ Load this card, up, then you'll be able to scan cards and see a checksum of the 
 multiple of the same card to scan, the UI will notify you with graphics and sound that the checksum of
 the current card matches previous cards.
 
+This works with both US and Japanese e-Readers, and either one can test cards for either other one. (So a
+US e-Reader can be used to verify checksums on Japanese e-Reader cards!)
+
 ## Building
 As long as you have properly setup the build environment in the way this repo expects and have sourced the DevKitPro resources you should be able to just run `make` to build the `SAV`(Flash Saved Game) and `BMP`(Dot Code Strip).
 
