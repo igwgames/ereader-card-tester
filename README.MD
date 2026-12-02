@@ -30,6 +30,8 @@ as useful.
 
 ### On a real e-Reader
 
+<img alt="card on an e-reader" src="./gh-images/printedcard.jpg" width="600" />
+
 There is a 600 dpi PDF of the card image in the `release` folder - print it on photo paper,
 centered if using larger than 4x6 paper, then carefully cut on the marked cut lines.
 
