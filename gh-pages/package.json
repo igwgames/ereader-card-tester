@@ -1,0 +1,16 @@
+{
+  "name": "ereader-card-scanner",
+  "version": "1.0.0",
+  "description": "Homepage for nes.science listing various projects done",
+  "main": "index.js",
+  "scripts": {
+    "start": "npx @11ty/eleventy --serve --incremental",
+    "build-prod": "npx @11ty/eleventy"
+  },
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@11ty/eleventy": "^1.0.2",
+    "font-awesome": "^4.7.0"
+  }
+}

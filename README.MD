@@ -1,11 +1,14 @@
-# e-Reader Scan Tester
+# e-Reader Card Scan Tester
 
-![preview](./gh-images/demo.png)
+[![preview](./gh-images/demo.png)](https://github.com/igwgames/ereader-card-tester/releases)
+
+This is a tool to help you quickly verify your e-Reader cards on-device without having to boot your
+game/app!
 
 Use this to test scanning your custom-made cards to make sure they work, and match an existing known
 good card.
 
-Load this card, up, then you'll be able to scan cards and see a checksum of the card's data. If you have
+Scan this card, up, then you'll be able to scan cards and see a checksum of the card's data. If you have
 multiple of the same card to scan, the UI will notify you with graphics and sound that the checksum of
 the current card matches previous cards.
 
@@ -19,6 +22,8 @@ Check the [releases tab](https://github.com/igwgames/ereader-card-tester/release
 This includes bmp files for jp and us, as well as a PDF image of a card you can print and use. (at 600dpi).
 
 ## Building
+
+The code is available [on github](https://github.com/igwgames/ereader-card-tester).
 
 This is built expecting to be set up in a project folder in
 [ereader-dev-base](https://github.com/AkBKukU/e-reader-dev). If you're able to set up that repo and build
@@ -38,4 +43,4 @@ centered if using larger than 4x6 paper, then carefully cut on the marked cut li
 You may also cut right up until the blue section of the card itself. If you feel so inclined, cut the corners
 like a playing card, too.
 
-You can now use this with both JP and EN e-Readers.
+You can now use this with both Japanese and US/Australian e-Readers.

@@ -1,0 +1,30 @@
+doctype html
+head
+    meta(charset='UTF-8')
+    meta(name="description", content="e-Reader Card Scan Tester")
+
+    meta(name='viewport' content='width=device-width, initial-scale=1.0')
+
+    link(rel="stylesheet" href="/font-awesome/font-awesome.min.css")
+    link(rel="shortcut icon" href="favicon.png" type="image/x-icon")
+
+
+    link(rel="stylesheet" href="/sakura-dark.css")
+    link(rel="stylesheet" href="/style.css")
+    //- Grab title from the page data and dump it here
+    title= title
+    //- Grab the content from the page data, dump it here, and mark it as safe
+
+
+
+    body
+        .content-wrapper
+            .content
+                != content
+
+            .footer
+                a(href="/") e-Reader Card Scan Tester
+                = ' '
+                | &bull;
+                = ' '
+                a(href="https://igwgames.com" target="_blank") IGW Games
