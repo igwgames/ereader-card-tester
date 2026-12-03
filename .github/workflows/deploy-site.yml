@@ -20,5 +20,5 @@ jobs:
       - name: Deploy
         uses: JamesIves/github-pages-deploy-action@v4
         with:
-          folder: _site
+          folder: gh-pages/_site
           ssh-key: ${{ secrets.SSHKEY }}
