@@ -26,7 +26,7 @@ This includes bmp files for jp and us, as well as a PDF image of a card you can 
 The code is available [on github](https://github.com/igwgames/ereader-card-tester).
 
 This is built expecting to be set up in a project folder in
-[ereader-dev-base](https://github.com/AkBKukU/e-reader-dev). If you're able to set up that repo and build
+[the e-reader-dev repo](https://github.com/AkBKukU/e-reader-dev). If you're able to set up that repo and build
 the sample project, this project should work too.
 
 To build both Japanese and english dotcodes, simply run `make`. This will generate `card-tester-jp.bmp` and
